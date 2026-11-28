@@ -1,0 +1,39 @@
+# Blueprint de Render (plan gratuito): backend Spring Boot (Docker) + PostgreSQL.
+# El frontend se despliega en Vercel (carpeta frontend/). Ver README > Despliegue.
+databases:
+  - name: aulaquiz-db
+    plan: free
+    databaseName: aulaquiz
+    user: aulaquiz
+
+services:
+  - type: web
+    name: aulaquiz-backend
+    runtime: docker
+    plan: free
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: DB_URL
+        fromDatabase:
+          name: aulaquiz-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false          # p. ej. https://aulaquiz.vercel.app
+      - key: SEED_DEMO_DATA
+        value: "false"
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: STORAGE_PROVIDER
+        value: local         # usa "cloudinary" para que las imágenes no se pierdan al reiniciar
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false

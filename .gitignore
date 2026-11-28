@@ -1,0 +1,25 @@
+# --- Backend ---
+backend/target/
+backend/uploads/
+*.class
+*.log
+
+# --- Frontend ---
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# --- Variables de entorno y secretos (nunca al repositorio) ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# --- IDE / sistema ---
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+.claude/

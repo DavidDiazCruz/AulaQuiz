@@ -1,0 +1,37 @@
+# Alternativa opcional con Docker: PostgreSQL + backend.
+# Uso: docker compose up --build   (luego, en otra terminal: cd frontend && npm install && npm run dev)
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: aulaquiz
+      POSTGRES_USER: aulaquiz
+      POSTGRES_PASSWORD: aulaquiz_local
+    ports:
+      - "5434:5432"
+    volumes:
+      - aulaquiz-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aulaquiz"]
+      interval: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/aulaquiz
+      DB_USERNAME: aulaquiz
+      DB_PASSWORD: aulaquiz_local
+      SEED_DEMO_DATA: "true"
+      CORS_ALLOWED_ORIGINS: http://localhost:5173
+    ports:
+      - "8080:8080"
+    volumes:
+      - aulaquiz-uploads:/app/uploads
+
+volumes:
+  aulaquiz-pgdata:
+  aulaquiz-uploads:
