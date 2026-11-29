@@ -23,7 +23,7 @@ public class AuthController {
     public AuthController(AuthService authService) {
         this.authService = authService;
     }
-
+/*Esta petición utiliza el endpoint `/api/auth/register`, que es el encargado de recibir las solicitudes de registro.*/
     @PostMapping("/auth/register")
     @ResponseStatus(HttpStatus.CREATED)
     public AuthResponse register(@Valid @RequestBody RegisterRequest request) {
