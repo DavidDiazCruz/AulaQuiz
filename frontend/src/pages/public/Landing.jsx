@@ -4,6 +4,7 @@ import PublicNavbar from '../../components/layout/PublicNavbar';
 import Footer from '../../components/layout/Footer';
 import { OPTION_STYLES } from '../../utils/format';
 import { homeFor, useAuth } from '../../context/AuthContext';
+import DemoVideo from '../../components/layout/DemoVideo'; 
 
 const PREVIEW_OPTIONS = ['Júpiter', 'Saturno', 'Neptuno', 'Tierra'];
 
@@ -233,6 +234,8 @@ export default function Landing() {
           </div>
         </section>
 
+        <DemoVideo />
+        
         <section className="pb-2">
           <div className="container">
             <div className="aq-cta text-center">

@@ -30,6 +30,7 @@ export default function PublicNavbar() {
             <li className="nav-item"><a className="nav-link" href="/#beneficios" onClick={close}>Beneficios</a></li>
             <li className="nav-item"><a className="nav-link" href="/#funcionalidades" onClick={close}>Funcionalidades</a></li>
             <li className="nav-item"><a className="nav-link" href="/#partida" onClick={close}>Ver una partida</a></li>
+            <li className="nav-item"><a className="nav-link" href="/#demostracion" onClick={close}>Demostración</a></li>
           </ul>
           <div className="d-flex flex-column flex-lg-row gap-2 py-3 py-lg-0">
             {user ? (
