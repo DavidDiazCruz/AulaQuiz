@@ -13,7 +13,11 @@ export default function JoinByCode({ compact = false }) {
   const submit = async (e) => {
     e.preventDefault();
     const clean = code.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
-    if (clean.length < 4) { setError('El código tiene 6 caracteres'); return; }
+    if (busy) return;
+    if (clean.length !== 6) {
+      setError('El código debe tener 6 caracteres entre letras y números.');
+      return;
+    }
     setBusy(true);
     setError('');
     try {
@@ -38,14 +42,15 @@ export default function JoinByCode({ compact = false }) {
       <div className="d-flex gap-2">
         <input id="join-code" className={`form-control form-control-lg text-uppercase ${error ? 'is-invalid' : ''}`}
           style={{ letterSpacing: '0.2em', fontWeight: 700, fontFamily: 'ui-monospace, Consolas, monospace' }}
-          maxLength={8} placeholder="ABC123" value={code} autoComplete="off" aria-label="Código de la actividad"
-          onChange={(e) => { setCode(e.target.value.toUpperCase()); setError(''); }} aria-describedby="join-error" />
-        <button type="submit" className="btn btn-primary btn-lg" disabled={busy}>
-          {busy ? <span className="spinner-border spinner-border-sm" aria-hidden="true" /> : <i className="bi bi-arrow-right-circle" />}
+          placeholder="ABC234" value={code} autoComplete="off" aria-label="Código de la actividad"
+          onChange={(e) => { setCode(e.target.value.toUpperCase()); setError(''); }} aria-invalid={Boolean(error)}
+          aria-describedby={error ? 'join-error' : undefined} />
+        <button type="submit" className="btn btn-primary btn-lg" disabled={busy} aria-label={busy ? 'Ingresando' : 'Unirme'}>
+          {busy ? <span className="spinner-border spinner-border-sm" aria-hidden="true" /> : <i className="bi bi-arrow-right-circle" aria-hidden="true" />}
           <span className="d-none d-sm-inline">Unirme</span>
         </button>
       </div>
-      {error && <div id="join-error" className="invalid-feedback d-block">{error}</div>}
+      {error && <div id="join-error" className="invalid-feedback d-block" role="alert">{error}</div>}
     </form>
   );
 }
