@@ -1,8 +1,30 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import AuthShell from './AuthShell';
 import { homeFor, useAuth } from '../../context/AuthContext';
-import { errorMessage } from '../../api/client';
+import { API_URL, errorMessage } from '../../api/client';
+
+async function waitForServer(signal) {
+  const deadline = Date.now() + 180_000;
+  while (!signal.aborted && Date.now() < deadline) {
+    try {
+      const response = await fetch(`${API_URL}/api/health`, {
+        cache: 'no-store',
+        signal: AbortSignal.any([signal, AbortSignal.timeout(Math.min(15_000, deadline - Date.now()))]),
+      });
+      if (response.ok && response.headers.get('content-type')?.includes('application/json')) {
+        const health = await response.json();
+        if (health.status === 'UP' && health.database === 'UP') return true;
+      }
+    } catch {
+      // Render puede devolver una página de espera o interrumpir la petición durante el arranque.
+    }
+    if (!signal.aborted && Date.now() < deadline) {
+      await new Promise((resolve) => setTimeout(resolve, Math.min(3000, deadline - Date.now())));
+    }
+  }
+  return false;
+}
 
 // Visible en desarrollo; en producción solo si VITE_SHOW_DEMO_ACCOUNTS=true.
 const SHOW_DEMO = import.meta.env.VITE_SHOW_DEMO_ACCOUNTS
@@ -23,7 +45,11 @@ export default function Login() {
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState(location.state?.expired ? 'Tu sesión expiró. Inicia sesión de nuevo.' : '');
   const [busy, setBusy] = useState(false);
+  const [starting, setStarting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const startup = useRef(null);
+
+  useEffect(() => () => startup.current?.abort(), []);
 
   const validate = () => {
     const e = {};
@@ -35,10 +61,21 @@ export default function Login() {
 
   const submit = async (ev) => {
     ev.preventDefault();
+    if (busy) return;
     setServerError('');
     if (!validate()) return;
     setBusy(true);
+    setStarting(true);
+    const controller = new AbortController();
+    startup.current = controller;
     try {
+      const ready = await waitForServer(controller.signal);
+      if (controller.signal.aborted) return;
+      setStarting(false);
+      if (!ready) {
+        setServerError('El servidor aún no está disponible. Vuelve a intentar en unos momentos.');
+        return;
+      }
       const user = await login({ email: form.email.trim(), password: form.password });
       const from = location.state?.from;
       navigate(from && from !== '/login' ? from : homeFor(user.role), { replace: true });
@@ -57,6 +94,7 @@ export default function Login() {
       <p className="text-muted mb-4">¿No tienes cuenta? <Link to="/registro" className="fw-semibold">Regístrate gratis</Link></p>
 
       {serverError && <div className="alert alert-danger d-flex gap-2" role="alert"><i className="bi bi-exclamation-circle" />{serverError}</div>}
+      {starting && <p className="text-muted" role="status">Conectando con el servidor. Si estaba en reposo, puede tardar hasta tres minutos.</p>}
 
       <form onSubmit={submit} noValidate>
         <div className="mb-3">
@@ -79,7 +117,7 @@ export default function Login() {
           </div>
         </div>
         <button type="submit" className="btn btn-primary btn-lg w-100" disabled={busy}>
-          {busy ? <><span className="spinner-border spinner-border-sm" aria-hidden="true" /> Ingresando…</> : 'Iniciar sesión'}
+          {busy ? <><span className="spinner-border spinner-border-sm" aria-hidden="true" /> {starting ? 'Conectando…' : 'Ingresando…'}</> : 'Iniciar sesión'}
         </button>
       </form>
 
